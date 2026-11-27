@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>🌿 法学 暗記・試験 SYSTEM (OX・定義) v27.0</title>
+<title>🌿 法学 暗記・試験 SYSTEM (OX・定義) v27.1</title>
 
 <style>
 /* 🌿 기본 테마 (나무위키 그린) */
@@ -22,6 +22,8 @@
     --accent-light: #e6f6f4;
     --banner-grad: linear-gradient(135deg, #008275 0%, #00a495 100%);
     --banner-sub-text: #ccfbf1;
+    --group-bg: #f8faf9;
+    --group-border: #d1fae5;
     --quote-border: #5cb85c;
     
     --h1-color: #0f172a;       
@@ -206,6 +208,50 @@ textarea:focus, input:focus, select:focus {
 }
 .action-btn:active { opacity: 0.85; transform: scale(0.99); }
 
+/* ================= 🔍 DB 검색 & 접기 툴바 ================= */
+.db-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 12px;
+    background: var(--bg-sub);
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+}
+.db-toolbar input {
+    flex: 1 1 220px;
+    margin-top: 0;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+.db-toolbar-btns {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.db-tool-btn {
+    padding: 9px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.db-tool-btn:active { opacity: 0.8; }
+.db-count-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    padding: 0 4px;
+    white-space: nowrap;
+}
+
 /* ================= 문제 카드 & 시험 UI ================= */
 .question {
     padding: 18px; border-left: 4px solid var(--accent-primary); background: #ffffff; margin-top: 14px;
@@ -231,7 +277,7 @@ textarea:focus, input:focus, select:focus {
     }
 }
 
-/* ================= 🏷️ 구조적 중첩 트리(Nested Tree) & 3px 단일선 통일 ================= */
+/* ================= 🏷️ 구조적 중첩 트리(Nested Tree) & 3px 단일선 완벽 통일 ================= */
 .custom-h1 {
     font-size: 24px;
     font-weight: 800;
@@ -373,6 +419,51 @@ hr.quote-hr { border: 0; border-top: 1px solid #c0c0c0; margin: 6px 0; }
 .ox-result-box.correct { background: var(--accent-light); border-left: 4px solid var(--correct-color); color: var(--text-main); }
 .ox-result-box.wrong { background: #ffe4e6; border-left: 4px solid var(--wrong-color); color: var(--text-main); }
 
+/* DB 그룹 (강의명 그룹화 + 접기/펼치기 아코디언) */
+.group { margin-bottom: 18px; padding: 16px; border-radius: 12px; background: var(--group-bg); border: 1px solid var(--group-border); }
+.group-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 20px;
+    color: #0f172a;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    padding-left: 12px;
+    border-left: 6px solid var(--accent-primary);
+    border-bottom: 2px solid #e2e8f0;
+    line-height: 1.3;
+    cursor: pointer;
+    user-select: none;
+}
+.group-title:hover { opacity: 0.85; }
+.group-title-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.group-chevron {
+    display: inline-block;
+    font-size: 12px;
+    color: var(--accent-dark);
+    transition: transform 0.15s ease;
+}
+.group.collapsed .group-items { display: none; }
+.group.collapsed .group-title {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+.group.collapsed .group-chevron {
+    transform: rotate(-90deg);
+}
+
 #examOut { padding-bottom: 60px; }
 
 /* 하단 고정 채점 바 */
@@ -386,13 +477,13 @@ hr.quote-hr { border: 0; border-top: 1px solid #c0c0c0; margin: 6px 0; }
 <body>
 
 <div class="top-bar">
-    <div class="top-title">🌿 法学 暗記・試験 SYSTEM (OX・定義) v27.0</div>
+    <div class="top-title">🌿 法学 暗記・試験 SYSTEM (OX・定義) v27.1</div>
 </div>
 
 <!-- 1단: OX / 定義 카테고리 선택 -->
 <div class="category-bar-wrapper">
     <div class="cat-group">
-        <div class="cat-group-header">👥 共通 試験モード (OX・定義)</div>
+        <div class="cat-group-header">👥 共通 学習モード (OX・定義)</div>
         <div class="cat-btn-row">
             <button class="btn-category active" data-category="ox" data-title="⭕❌ OX">⭕❌ OX</button>
             <button class="btn-category" data-category="definition" data-title="📖 定義">📖 定義</button>
@@ -411,16 +502,35 @@ hr.quote-hr { border: 0; border-top: 1px solid #c0c0c0; margin: 6px 0; }
     <button class="btn-subject" data-subject="constitution" data-title="📜 憲法">📜 憲法</button>
 </div>
 
+<!-- 3단: 읽기 전용 DB 열람 / 시험 모드 전환 -->
+<div class="tab">
+    <button id="btnDB">📚 データベース（閲覧）</button>
+    <button id="btnExam" class="active">🎯 暗記・試験モード</button>
+</div>
+
 <!-- 컨텍스트 배너 -->
 <div class="context-banner">
     <div class="context-main">
         <span id="bannerSubject">📘 民法</span>
         <span id="bannerCategory" class="context-cat-pill">⭕❌ OX</span>
     </div>
-    <span class="context-mode-label">🎯 暗記・試験モード</span>
+    <span id="bannerMode" class="context-mode-label">🎯 暗記・試験モード</span>
 </div>
 
-<!-- ================= 시험 화면 (단독 표시) ================= -->
+<!-- ================= 📚 DB 열람 전용 화면 (읽기 전용 / 등록·수정·삭제·인쇄 불가) ================= -->
+<div id="dbArea" class="card hidden">
+    <div class="db-toolbar">
+        <input id="dbSearchInput" type="search" placeholder="🔍 講義名・タグ・本文を検索...">
+        <div class="db-toolbar-btns">
+            <span id="dbCountBadge" class="db-count-badge">0問</span>
+            <button id="btnExpandAll" class="db-tool-btn" type="button">📂 すべて展開</button>
+            <button id="btnCollapseAll" class="db-tool-btn" type="button">📁 すべて折畳</button>
+        </div>
+    </div>
+    <div id="dbView"></div>
+</div>
+
+<!-- ================= 🎯 시험 화면 ================= -->
 <div id="examArea" class="card">
     
     <div id="defTargetMode" class="hidden" style="margin-bottom:15px; padding-bottom:15px; border-bottom:1px dashed var(--border-color);">
@@ -461,7 +571,7 @@ hr.quote-hr { border: 0; border-top: 1px solid #c0c0c0; margin: 6px 0; }
     <button id="btnRetryWrong" class="hidden" style="background: #ffffff; color: var(--accent-dark); border: 2px solid var(--accent-primary); border-radius:10px; margin-left: 10px; font-weight:700; cursor:pointer;">🔁 誤答のみ再出題</button>
 </div>
 
-<!-- ================= JAVASCRIPT ================= -->
+<!-- ================= JAVASCRIPT (읽기 전용: 쓰기 API 미포함) ================= -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
 import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
@@ -478,12 +588,13 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const dbInstance = getFirestore(app);
 
-// 글로벌 상태 변수 (기본값: 민법 & OX)
+// 글로벌 상태 변수 (디폴트: 民法 - OX - 暗記・試験モード)
 let currentSubject = "civil";
 let currentSubjectTitle = "📘 民法";
 let currentCategory = "ox"; 
 let currentCategoryTitle = "⭕❌ OX";
 let currentAppMode = "ox";
+let currentTab = "exam";
 
 let colRef = null;
 let unsubscribeCol = null;
@@ -491,9 +602,14 @@ let db = [];
 let currentTest = [];
 let oxUserAnswers = {};
 
+// DB 열람 최적화 & 검색·접기 상태 (기본값: 전체 접힘 → expandedGroups에 들어간 그룹만 펼침)
+let dbNeedsRender = true;
+let dbSearchQuery = "";
+let expandedGroups = new Set();
+
 function getAppMode(cat) { return (cat === "ox") ? "ox" : "def"; }
 
-/* ================= 🗂️ 본체 앱(v27.0) 분할 DB 경로와 100% 동일하게 연동 ================= */
+/* ================= 🗂️ 본체 앱(v27.1) 분할 DB 경로와 100% 동일하게 연동 ================= */
 function getBucketKey(subject, category) {
     if (category === "ox") return `shared_ox_${subject}`;
     return `shared_definition_${subject}`;
@@ -542,10 +658,15 @@ function updateUIContext() {
 
     document.getElementById("bannerSubject").textContent = currentSubjectTitle;
     document.getElementById("bannerCategory").textContent = currentCategoryTitle;
+    document.getElementById("bannerMode").textContent = currentTab === "db" ? "📚 問題閲覧（読み取り専用）" : "🎯 暗記・試験モード";
 
     const defTargetDiv = document.getElementById("defTargetMode");
-    if (currentAppMode === "def") defTargetDiv.classList.remove("hidden");
+    if (currentTab === "exam" && currentAppMode === "def") defTargetDiv.classList.remove("hidden");
     else defTargetDiv.classList.add("hidden");
+}
+
+function isDBListVisible() {
+    return currentTab === "db";
 }
 
 function connectDatabase() {
@@ -555,6 +676,11 @@ function connectDatabase() {
     colRef = getItemsCollectionRef(currentSubject, currentCategory);
     currentTest = [];
     oxUserAnswers = {};
+    expandedGroups.clear();
+    dbSearchQuery = "";
+    document.getElementById("dbSearchInput").value = "";
+    document.getElementById("caseSelect").value = "all";
+    document.getElementById("tagSelect").value = "all";
     document.getElementById("examOut").innerHTML = "";
     document.getElementById("examCtrlArea").classList.add("hidden");
 
@@ -565,6 +691,11 @@ function connectDatabase() {
         });
         items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         db = items;
+
+        dbNeedsRender = true;
+        if (isDBListVisible()) {
+            renderDB();
+        }
         refreshDropdowns();
     }, (err) => {
         console.error("Firestore subscription error:", err);
@@ -577,7 +708,7 @@ function refreshDropdowns() {
     renderTagSelect();
 }
 
-/* ================= 🌳 중첩 트리 스택(Nested Tree Stack) 서식 파서 (v27.0: 최대 7단계 * & 논점선언 ^ 지원) ================= */
+/* ================= 🌳 중첩 트리 스택(Nested Tree Stack) 서식 파서 (v27.1: 최대 7단계 * & 논점선언 ^ 지원) ================= */
 function formatText(str) {
     if (!str) return "";
     
@@ -662,7 +793,7 @@ function formatText(str) {
     lines.forEach((line, index) => {
         let trimmed = line.trim();
 
-        // 💜 논점선언(^) 접두사 감지
+        // 💜 논점선언(^) 접두사 감지: 분류 명령어(###, ##, #, -, *~*******) 앞에 붙은 ^만 인식
         let isIssue = false;
         if (/^\^(###|##|#|-|\*{1,7}(p|exc|r|eg|neg)?(?=\s|$))/.test(trimmed)) {
             isIssue = true;
@@ -779,6 +910,125 @@ function handleTabClick(selector, stateUpdater) {
 }
 handleTabClick(".btn-category", btn => { currentCategory = btn.getAttribute("data-category"); currentCategoryTitle = btn.getAttribute("data-title"); });
 handleTabClick(".btn-subject", btn => { currentSubject = btn.getAttribute("data-subject"); currentSubjectTitle = btn.getAttribute("data-title"); });
+
+function showTab(tab) {
+    currentTab = tab;
+    updateUIContext();
+    const dbArea = document.getElementById("dbArea"), examArea = document.getElementById("examArea"), btnDB = document.getElementById("btnDB"), btnExam = document.getElementById("btnExam");
+    if (tab === "db") {
+        dbArea.classList.remove("hidden"); examArea.classList.add("hidden");
+        btnDB.classList.add("active"); btnExam.classList.remove("active");
+        document.getElementById("examCtrlArea").classList.add("hidden"); 
+        if (dbNeedsRender) renderDB();
+    } else {
+        examArea.classList.remove("hidden"); dbArea.classList.add("hidden");
+        btnExam.classList.add("active"); btnDB.classList.remove("active");
+        refreshDropdowns();
+        if (currentTest.length > 0) document.getElementById("examCtrlArea").classList.remove("hidden");
+    }
+}
+document.getElementById("btnDB").addEventListener("click", () => showTab("db"));
+document.getElementById("btnExam").addEventListener("click", () => showTab("exam"));
+
+/* ================= 🔍 DB 검색 & 전체 접기/펼치기 이벤트 (읽기 전용) ================= */
+document.getElementById("dbSearchInput").addEventListener("input", (e) => {
+    dbSearchQuery = e.target.value.trim().toLowerCase();
+    renderDB();
+});
+
+document.getElementById("btnExpandAll").addEventListener("click", () => {
+    document.querySelectorAll("#dbView .group").forEach(el => {
+        const key = decodeURIComponent(el.dataset.group || "");
+        expandedGroups.add(key);
+        el.classList.remove("collapsed");
+    });
+});
+
+document.getElementById("btnCollapseAll").addEventListener("click", () => {
+    expandedGroups.clear();
+    document.querySelectorAll("#dbView .group").forEach(el => el.classList.add("collapsed"));
+});
+
+/* ================= 🎯 DB 목록 이벤트 위임 (그룹 접기/펼치기 전용) ================= */
+document.getElementById("dbView").addEventListener("click", (e) => {
+    const groupTitle = e.target.closest(".group-title");
+    if (groupTitle) {
+        const groupEl = groupTitle.closest(".group");
+        if (!groupEl) return;
+        const key = decodeURIComponent(groupEl.dataset.group || "");
+        if (groupEl.classList.toggle("collapsed")) {
+            expandedGroups.delete(key);
+        } else {
+            expandedGroups.add(key);
+        }
+    }
+});
+
+/* ================= 📚 DB 목록 렌더링 (읽기 전용 / 기본 전체 접힘 + 검색 시 자동 펼침) ================= */
+function renderDB() {
+    dbNeedsRender = false;
+    const query = dbSearchQuery;
+
+    const filtered = query
+        ? db.filter(q => {
+            if (!q) return false;
+            const targetText = [
+                q.caseName || "",
+                (q.tags || []).join(" "),
+                q.defTerm || "",
+                q.question || "",
+                q.note || ""
+            ].join(" ").toLowerCase();
+            return targetText.includes(query);
+        })
+        : db.filter(q => q);
+
+    const countBadge = document.getElementById("dbCountBadge");
+    countBadge.textContent = query ? `${filtered.length} / ${db.length}問` : `${db.length}問`;
+
+    if (filtered.length === 0) {
+        document.getElementById("dbView").innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:14px;">${query ? "検索条件に一致する問題がありません。" : "登録された問題がありません。"}</div>`;
+        return;
+    }
+
+    let grouped = {};
+    filtered.forEach(q => {
+        let key = q.caseName || "未分類";
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(q);
+    });
+
+    let sortedKeys = Object.keys(grouped).sort((a, b) => {
+        if (a === "未分類") return 1;
+        if (b === "未分類") return -1;
+        return a.localeCompare(b, 'ja');
+    });
+
+    let html = "";
+    sortedKeys.forEach(group => {
+        const isCollapsed = !query && !expandedGroups.has(group);
+        const items = grouped[group];
+        html += `<div class="group${isCollapsed ? " collapsed" : ""}" data-group="${encodeURIComponent(group)}">`;
+        html += `<div class="group-title"><span>${group}</span><span class="group-title-meta"><span>${items.length}問</span><span class="group-chevron">▼</span></span></div>`;
+        html += `<div class="group-items">`;
+
+        items.forEach(q => {
+            let tagHtml = q.tags && q.tags.length > 0 ? `<div>${q.tags.map(t => `<span class="tag-badge">#${t}</span>`).join("")}</div>` : "";
+
+            if (currentAppMode === "ox") {
+                let ansBadge = `<span style="font-weight:800; font-size:15px; color:${q.answer === 'O' ? 'var(--correct-color)':'var(--wrong-color)'}">[正解: ${q.answer === 'O' ? '⭕' : '❌'}]</span>`;
+                let noteHtml = q.note ? `<div style="margin-top:10px; padding:10px; background:#f8fafc; border-left:3px solid var(--accent-primary); font-size:14px;">💡 ${formatText(q.note)}</div>` : "";
+                html += `<div class="question">${ansBadge}${tagHtml}<div class="q-body">${formatText(q.question)}</div>${noteHtml}</div>`;
+            } else {
+                let termHeader = q.defTerm ? `<div style="font-size:17px; font-weight:800; color:var(--accent-dark); margin-bottom:6px;">📘 ${q.defTerm}</div>` : "";
+                html += `<div class="question">${termHeader}${tagHtml}<div class="q-body">${formatText(q.question)}</div></div>`;
+            }
+        });
+        html += `</div></div>`;
+    });
+    
+    document.getElementById("dbView").innerHTML = html;
+}
 
 /* ================= 시험 모드 ================= */
 function setExamMode(mode) {
@@ -900,7 +1150,6 @@ function renderExam(testData, title, shouldFocusFirst = true) {
                 if (input.classList.contains("inline-input")) {
                     input.addEventListener("keydown", e => {
                         if (e.key === "Enter") {
-                            // 일본어/한국어 IME 변환 조합 중 Enter는 포커스 이동 방지
                             if (e.isComposing || e.keyCode === 229) return;
                             e.preventDefault();
                             const n = inputs[index + 1];
