@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>🌿 法学 暗記・試験 SYSTEM (OX・定義)</title>
+<title>🌿 法学 暗記・試験 SYSTEM (OX・定義) v27.0</title>
 
 <style>
 /* 🌿 기본 테마 (나무위키 그린) */
@@ -219,12 +219,19 @@ textarea:focus, input:focus, select:focus {
 .q-body {
     white-space: normal;
     margin-top: 8px;
+    padding-right: 18px;
+    box-sizing: border-box;
     color: #1e293b;
     overflow-wrap: anywhere;
     word-break: break-word;
 }
+@media (max-width: 600px) {
+    .q-body {
+        padding-right: 10px;
+    }
+}
 
-/* ================= 🏷️ 구조적 중첩 트리(Nested Tree) & 2px 선 굵기 통일 ================= */
+/* ================= 🏷️ 구조적 중첩 트리(Nested Tree) & 3px 단일선 통일 ================= */
 .custom-h1 {
     font-size: 24px;
     font-weight: 800;
@@ -252,22 +259,23 @@ textarea:focus, input:focus, select:focus {
 
 .tree-branch {
     display: block;
+    width: auto;
     box-sizing: border-box;
-    width: 100%;
     overflow-wrap: anywhere;
     word-break: break-word;
-    margin-left: 3px;
-    padding-left: 9px;
+    margin-left: 4px;
+    padding-left: 10px;
+    border-radius: 1.5px;
 }
 
 .branch-h2 {
-    border-left: 2px solid var(--tree-line);
+    border-left: 3px solid var(--tree-line);
     margin-top: 2px;
     margin-bottom: 2px;
 }
 
 .branch-h3 {
-    border-left: 2px solid var(--tree-line);
+    border-left: 3px solid var(--tree-line);
     margin-top: 2px;
     margin-bottom: 5px;
 }
@@ -277,29 +285,35 @@ textarea:focus, input:focus, select:focus {
     margin-bottom: 5px;
 }
 
-.branch-star-default { border-left: 2px solid var(--tree-line); }
-.branch-star-p       { border-left: 2px solid #ea580c; }
-.branch-star-exc     { border-left: 2px solid #1d4ed8; }
-.branch-star-r       { border-left: 2px solid #0e7490; }
+/* 모든 옵션을 3px 단일선으로 통일 */
+.branch-star-default { border-left: 3px solid var(--tree-line); }
+.branch-star-p       { border-left: 3px solid #ea580c; } /* 밝은 주황색 */
+.branch-star-exc     { border-left: 3px solid #3b82f6; } /* p 정도 밝기의 선명한 파란색 */
+.branch-star-r       { border-left: 3px solid #0e7490; } /* 짙은 청록/푸른색 */
+.branch-star-eg      { border-left: 3px solid #be123c; } /* 탁한 와인/로즈 레드 */
+.branch-star-neg     { border-left: 3px solid #355387; } /* eg 정도로 탁한 스틸 블루 */
 
-.branch-star-eg, .branch-star-neg {
-    position: relative;
-    border-left: 2px solid;
-    padding-left: 12px;
+/* 💜 논점선언(^) 보라색 점선 박스 + 은은한 보라색 배경 */
+.issue-box {
+    display: block;
+    background-color: rgba(124, 58, 237, 0.05);
+    border: 1.5px dashed #7c3aed;
+    border-radius: 5px;
+    padding: 2px 3px;
+    margin: 4px -4.5px;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
-.branch-star-eg::before, .branch-star-neg::before {
-    content: "";
-    position: absolute;
-    left: 2px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
+.issue-box > .branch-star {
+    margin-top: 0;
+    margin-bottom: 0;
 }
-.branch-star-eg          { border-left-color: #9d174d; }
-.branch-star-eg::before  { background-color: #9d174d; }
-
-.branch-star-neg         { border-left-color: #5b21b6; }
-.branch-star-neg::before { background-color: #5b21b6; }
+.issue-box > .custom-h1,
+.issue-box > .custom-h2,
+.issue-box > .custom-h3 {
+    margin-top: 0;
+}
 
 .tree-line {
     display: block;
@@ -372,7 +386,7 @@ hr.quote-hr { border: 0; border-top: 1px solid #c0c0c0; margin: 6px 0; }
 <body>
 
 <div class="top-bar">
-    <div class="top-title">🌿 法学 暗記・試験 SYSTEM (OX・定義)</div>
+    <div class="top-title">🌿 法学 暗記・試験 SYSTEM (OX・定義) v27.0</div>
 </div>
 
 <!-- 1단: OX / 定義 카테고리 선택 -->
@@ -450,7 +464,7 @@ hr.quote-hr { border: 0; border-top: 1px solid #c0c0c0; margin: 6px 0; }
 <!-- ================= JAVASCRIPT ================= -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
-import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyCXguxQRx0qF0hhPZ0HXRO3gYXea9HJjao",
@@ -471,13 +485,23 @@ let currentCategory = "ox";
 let currentCategoryTitle = "⭕❌ OX";
 let currentAppMode = "ox";
 
-let docRef = null;
-let unsubscribeDoc = null;
+let colRef = null;
+let unsubscribeCol = null;
 let db = []; 
 let currentTest = [];
 let oxUserAnswers = {};
 
 function getAppMode(cat) { return (cat === "ox") ? "ox" : "def"; }
+
+/* ================= 🗂️ 본체 앱(v27.0) 분할 DB 경로와 100% 동일하게 연동 ================= */
+function getBucketKey(subject, category) {
+    if (category === "ox") return `shared_ox_${subject}`;
+    return `shared_definition_${subject}`;
+}
+
+function getItemsCollectionRef(subject, category) {
+    return collection(dbInstance, "study_v2", getBucketKey(subject, category), "items");
+}
 
 /* ================= 📱 아이폰/아이패드/PC 공통 스마트 스크롤 헬퍼 ================= */
 function scrollToExamStart() {
@@ -524,29 +548,27 @@ function updateUIContext() {
     else defTargetDiv.classList.add("hidden");
 }
 
-// 본체 앱의 전 과목 OX 및 정의 DB 경로와 100% 동일하게 연동
-function getDocRef(subject, category) {
-    if (category === "ox") {
-        if (subject === "constitution") return doc(dbInstance, "exams", "ox_db_doc");
-        if (subject === "admin") return doc(dbInstance, "admin_exam", "admin_ox_db_doc");
-        return doc(dbInstance, "ox_exam_db", subject);
-    }
-    return doc(dbInstance, "def_exam_db_v2", subject);
-}
-
 function connectDatabase() {
     updateUIContext();
-    if (unsubscribeDoc) unsubscribeDoc();
+    if (unsubscribeCol) unsubscribeCol();
     
-    docRef = getDocRef(currentSubject, currentCategory);
+    colRef = getItemsCollectionRef(currentSubject, currentCategory);
     currentTest = [];
     oxUserAnswers = {};
     document.getElementById("examOut").innerHTML = "";
     document.getElementById("examCtrlArea").classList.add("hidden");
 
-    unsubscribeDoc = onSnapshot(docRef, (docSnap) => {
-        db = docSnap.exists() && docSnap.data().questions ? docSnap.data().questions : [];
+    unsubscribeCol = onSnapshot(colRef, (querySnap) => {
+        const items = [];
+        querySnap.forEach((docSnap) => {
+            items.push({ ...docSnap.data(), _docId: docSnap.id });
+        });
+        items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        db = items;
         refreshDropdowns();
+    }, (err) => {
+        console.error("Firestore subscription error:", err);
+        alert(`データベースの読み込みに失敗しました。\n(${err.message || err})`);
     });
 }
 
@@ -555,7 +577,7 @@ function refreshDropdowns() {
     renderTagSelect();
 }
 
-/* ================= 🌳 중첩 트리 스택(Nested Tree Stack) 서식 파서 (v25.2) ================= */
+/* ================= 🌳 중첩 트리 스택(Nested Tree Stack) 서식 파서 (v27.0: 최대 7단계 * & 논점선언 ^ 지원) ================= */
 function formatText(str) {
     if (!str) return "";
     
@@ -583,34 +605,55 @@ function formatText(str) {
     let lines = formatted.split("\n");
     let h2Count = 0, h3Count = 0, dashCount = 0;
 
+    // 🌳 열린 컨테이너 스택 관리 (계층: h1 > h2 > h3 > dash > star)
     let stack = [];
     let out = [];
 
     const closeAllStars = () => {
         while (stack.length > 0 && stack[stack.length - 1].type === "star") {
-            stack.pop();
+            let popped = stack.pop();
             out.push("</div>");
+            if (popped.hasIssueWrapper) out.push("</div>");
         }
     };
 
     const closeStarsGe = (targetDepth) => {
         while (stack.length > 0 && stack[stack.length - 1].type === "star" && stack[stack.length - 1].depth >= targetDepth) {
+            let popped = stack.pop();
+            out.push("</div>");
+            if (popped.hasIssueWrapper) out.push("</div>");
+        }
+    };
+
+    const closeDash = () => {
+        closeAllStars();
+        if (stack.length > 0 && stack[stack.length - 1].type === "dash") {
             stack.pop();
             out.push("</div>");
         }
     };
 
     const closeH3 = () => {
-        closeAllStars();
+        closeDash();
         if (stack.length > 0 && stack[stack.length - 1].type === "h3") {
-            stack.pop();
+            let popped = stack.pop();
             out.push("</div>");
+            if (popped.hasIssueWrapper) out.push("</div>");
         }
     };
 
     const closeH2 = () => {
         closeH3();
         if (stack.length > 0 && stack[stack.length - 1].type === "h2") {
+            let popped = stack.pop();
+            out.push("</div>");
+            if (popped.hasIssueWrapper) out.push("</div>");
+        }
+    };
+
+    const closeH1 = () => {
+        closeH2();
+        if (stack.length > 0 && stack[stack.length - 1].type === "h1") {
             stack.pop();
             out.push("</div>");
         }
@@ -619,10 +662,21 @@ function formatText(str) {
     lines.forEach((line, index) => {
         let trimmed = line.trim();
 
+        // 💜 논점선언(^) 접두사 감지
+        let isIssue = false;
+        if (/^\^(###|##|#|-|\*{1,7}(p|exc|r|eg|neg)?(?=\s|$))/.test(trimmed)) {
+            isIssue = true;
+            trimmed = trimmed.slice(1);
+        }
+
         // 1. ### 대제목
         if (trimmed.startsWith("###")) {
-            closeH2();
+            closeH1();
             dashCount = 0;
+            if (isIssue) {
+                out.push(`<div class="issue-box">`);
+                stack.push({ type: "h1" });
+            }
             let content = restoreQuotes(trimmed.replace(/^###\s?/, ""));
             out.push(`<div class="custom-h1"># ${content}</div>`);
             return;
@@ -636,10 +690,11 @@ function formatText(str) {
             if (index > 0 && prevTrimmed !== "") {
                 out.push(`<div class="tree-empty-line"></div>`);
             }
+            if (isIssue) out.push(`<div class="issue-box">`);
             let content = restoreQuotes(trimmed.replace(/^##\s?/, ""));
             out.push(`<div class="custom-h2">${h2Count}. ${content}</div>`);
             out.push(`<div class="tree-branch branch-h2">`);
-            stack.push({ type: "h2" });
+            stack.push({ type: "h2", hasIssueWrapper: isIssue });
             return;
         }
 
@@ -648,15 +703,16 @@ function formatText(str) {
             closeH3();
             h3Count++; dashCount = 0;
             let currentH2 = h2Count === 0 ? 1 : h2Count;
+            if (isIssue) out.push(`<div class="issue-box">`);
             let content = restoreQuotes(trimmed.replace(/^#\s?/, ""));
             out.push(`<div class="custom-h3">${currentH2}.${h3Count}. ${content}</div>`);
             out.push(`<div class="tree-branch branch-h3">`);
-            stack.push({ type: "h3" });
+            stack.push({ type: "h3", hasIssueWrapper: isIssue });
             return;
         }
 
-        // 4. *, **, *** 하위 분류 컨테이너
-        let starMatch = trimmed.match(/^(\*{1,3})(p|exc|r|eg|neg)?(?=\s|$)\s*(.*)/);
+        // 4. * ~ ******* 하위 분류 컨테이너 (최대 7단계)
+        let starMatch = trimmed.match(/^(\*{1,7})(p|exc|r|eg|neg)?(?=\s|$)\s*(.*)/);
         if (starMatch) {
             let stars = starMatch[1].length;
             let mod = starMatch[2] || "default";
@@ -668,19 +724,24 @@ function formatText(str) {
             while (currentStarDepth + 1 < stars) {
                 currentStarDepth++;
                 out.push(`<div class="tree-branch" style="border-left:none;">`);
-                stack.push({ type: "star", depth: currentStarDepth });
+                stack.push({ type: "star", depth: currentStarDepth, hasIssueWrapper: false });
             }
 
+            if (isIssue) out.push(`<div class="issue-box">`);
             out.push(`<div class="tree-branch branch-star branch-star-${mod}">`);
-            stack.push({ type: "star", depth: stars });
+            stack.push({ type: "star", depth: stars, hasIssueWrapper: isIssue });
             out.push(`<div class="tree-line">${content}</div>`);
             return;
         }
 
         // 5. - 항목
         if (trimmed.startsWith("-")) {
-            closeAllStars();
+            closeDash();
             dashCount++;
+            if (isIssue) {
+                out.push(`<div class="issue-box">`);
+                stack.push({ type: "dash" });
+            }
             let content = restoreQuotes(trimmed.replace(/^-\s?/, ""));
             out.push(`<div class="tree-line custom-list">(${dashCount}) ${content}</div>`);
             return;
@@ -699,7 +760,7 @@ function formatText(str) {
         out.push(`<div class="tree-empty-line"></div>`);
     });
 
-    closeH2();
+    closeH1();
 
     return out.join("");
 }
@@ -731,19 +792,27 @@ document.getElementById("modeTag").addEventListener("click", () => setExamMode("
 
 function renderCaseSelect() {
     const select = document.getElementById("caseSelect");
+    const prevVal = select.value;
     let caseCounts = {};
     db.filter(q => q).forEach(q => { let k = q.caseName || "未分類"; caseCounts[k] = (caseCounts[k] || 0) + 1; });
     let cases = Object.keys(caseCounts).sort((a, b) => a === "未分類" ? 1 : b === "未分類" ? -1 : a.localeCompare(b, 'ja'));
     select.innerHTML = `<option value="all">🌐 全体講義 (${db.length}問)</option>` + cases.map(c => `<option value="${c}">${c} (${caseCounts[c]}問)</option>`).join("");
+    if (prevVal && (prevVal === "all" || caseCounts[prevVal])) {
+        select.value = prevVal;
+    }
 }
 
 function renderTagSelect() {
     const select = document.getElementById("tagSelect");
+    const prevVal = select.value;
     let tagCounts = {};
     db.filter(q => q).forEach(q => { (q.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }); });
     let html = `<option value="all">🌐 全体プール (${db.length}問)</option>`;
     Object.keys(tagCounts).sort((a,b) => a.localeCompare(b, 'ja')).forEach(t => html += `<option value="${t}">#${t} (${tagCounts[t]}問)</option>`);
     select.innerHTML = html;
+    if (prevVal && (prevVal === "all" || tagCounts[prevVal])) {
+        select.value = prevVal;
+    }
 }
 
 function shuffle(arr) {
@@ -757,9 +826,9 @@ function prepareTestData(rawList) {
     return rawList.map(q => ({ ...q, userTextAns: null })); 
 }
 
-function startTest(pool, selectedLabel) {
+function startTest(pool, selectedLabel, modeType) {
     if (pool.length === 0) { alert("該当する問題がありません。"); return; }
-    let countInput = document.getElementById(selectedLabel.includes("#") || selectedLabel.includes("ランダム") ? "count" : "caseCount").value.trim();
+    let countInput = document.getElementById(modeType === "tag" ? "count" : "caseCount").value.trim();
     let n = countInput !== "" ? parseInt(countInput, 10) : pool.length;
     let selectedQuestions = shuffle(pool).slice(0, Math.max(1, n));
     currentTest = prepareTestData(selectedQuestions);
@@ -775,11 +844,11 @@ function startTest(pool, selectedLabel) {
 
 document.getElementById("btnStartCase").addEventListener("click", () => {
     let sel = document.getElementById("caseSelect").value;
-    startTest(sel === "all" ? db : db.filter(q => (q.caseName || "未分類") === sel), `講義別: ${sel === "all" ? "全体講義" : sel}`);
+    startTest(sel === "all" ? db : db.filter(q => (q.caseName || "未分類") === sel), `講義別: ${sel === "all" ? "全体講義" : sel}`, "case");
 });
 document.getElementById("btnStartTag").addEventListener("click", () => {
     let sel = document.getElementById("tagSelect").value;
-    startTest(sel === "all" ? db : db.filter(q => q.tags && q.tags.includes(sel)), sel === "all" ? "全体ランダム" : `#${sel}`);
+    startTest(sel === "all" ? db : db.filter(q => q.tags && q.tags.includes(sel)), sel === "all" ? "全体ランダム" : `#${sel}`, "tag");
 });
 
 /* ================= 💡 동적 시험 화면 렌더링 ================= */
@@ -831,6 +900,8 @@ function renderExam(testData, title, shouldFocusFirst = true) {
                 if (input.classList.contains("inline-input")) {
                     input.addEventListener("keydown", e => {
                         if (e.key === "Enter") {
+                            // 일본어/한국어 IME 변환 조합 중 Enter는 포커스 이동 방지
+                            if (e.isComposing || e.keyCode === 229) return;
                             e.preventDefault();
                             const n = inputs[index + 1];
                             if (n) {
@@ -938,6 +1009,7 @@ document.getElementById("btnRetryWrong").addEventListener("click", () => {
         currentTest = wrong;
         renderExam(currentTest, `🔁 [${currentSubjectTitle}] 誤答復習 (${currentTest.length}問)`, true);
         document.getElementById("btnRetryWrong").classList.add("hidden");
+        document.getElementById("btnGrade").classList.remove("half");
     } else { 
         alert("間違えた問題がありません！満点です！"); 
     }
